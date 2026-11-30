@@ -192,8 +192,8 @@ export default function LandingPage({ initialTab }: LandingPageProps) {
       title: "Food with a place of origin.",
       description: "Shop farm fresh produce and traditional favourites from local growers.",
       button: "Explore food",
-      image: "/landing-assets/food-card-scene.jpg",
-      imageAlt: "Traditional Nepali food with a Himalayan hillside and temple",
+      image: foodCardScene,
+      imageAlt: "Fresh organic produce and heritage farming from Nepal",
       href: "/food",
     },
     lifestyle: {
@@ -201,8 +201,8 @@ export default function LandingPage({ initialTab }: LandingPageProps) {
       title: "Bring local craft into your home.",
       description: "Find thoughtful home, fashion, and handmade goods from Nepalese makers.",
       button: "Explore lifestyle",
-      image: "/landing-assets/lifestyle-card-scene.jpg",
-      imageAlt: "Nepali handcrafted bag and home goods beside a mountain view",
+      image: lifestyleCardScene,
+      imageAlt: "Authentic Nepali crafts, textiles, and home living goods",
       href: "/lifestyle-coming-soon",
     },
   };
@@ -428,7 +428,7 @@ export default function LandingPage({ initialTab }: LandingPageProps) {
                 <div className="landing-story-world-media">
                   <img
                     src={foodCardScene}
-                    alt="Authentic Nepali food, dal bhat, and organic fresh produce"
+                    alt="Fresh organic produce and heritage farming from Nepal"
                   />
                   <span className="landing-story-world-tag">Fresh From Nepal</span>
                 </div>
@@ -455,7 +455,7 @@ export default function LandingPage({ initialTab }: LandingPageProps) {
                 <div className="landing-story-world-media">
                   <img
                     src={lifestyleCardScene}
-                    alt="Handcrafted home decor, woven lifestyle goods, and pottery"
+                    alt="Authentic Nepali crafts, textiles, and home living goods"
                   />
                   <span className="landing-story-world-tag warm">Made to Be Lived With</span>
                 </div>
