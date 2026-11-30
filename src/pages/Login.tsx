@@ -46,15 +46,8 @@ function Login() {
       signup?: boolean;
     } | null) ?? {};
   const from = signupState.from;
-  const searchParams = new URLSearchParams(location.search);
-  const paramRole = searchParams.get("role") as AccountRole | null;
-  const initialRole: AccountRole =
-    signupState.role ??
-    (paramRole === "vendor" || paramRole === "customer"
-      ? paramRole
-      : from?.startsWith("/vendor")
-      ? "vendor"
-      : "customer");
+  // This portal is dedicated to Vendors (and Admin at /admin/login). Customer login belongs to storefront (5173).
+  const initialRole: AccountRole = "vendor";
   const [role, setRole] = useState<AccountRole>(initialRole);
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -82,13 +75,16 @@ function Login() {
   const remember = watch("remember");
 
   if (isLoggedIn) {
+    if (user.role === "admin") {
+      return <Navigate to="/admin" replace />;
+    }
     return <Navigate to={postLoginPath(user.role, from)} replace />;
   }
 
   async function onSubmit(data: LoginFormData) {
     setLoading(true);
     setServerError("");
-    const result = await login(data.identifier, data.password, Boolean(data.remember), role);
+    const result = await login(data.identifier, data.password, Boolean(data.remember), "vendor");
     setLoading(false);
     if (result) {
       setServerError(result);
