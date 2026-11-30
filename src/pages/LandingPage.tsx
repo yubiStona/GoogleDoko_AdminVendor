@@ -207,13 +207,36 @@ export default function LandingPage({ initialTab }: LandingPageProps) {
     },
   };
 
+  const resolveCardImage = (img: string | undefined, fallback: string) => {
+    if (!img) return fallback;
+    if (
+      img.includes("food-card-scene.jpg") ||
+      img.includes("food-photo.jpg") ||
+      img.includes("food.png") ||
+      img.includes("lifestyle-card-scene.jpg") ||
+      img.includes("lifestyle-photo.jpg") ||
+      img.includes("lifestyle.jpg")
+    ) {
+      return fallback;
+    }
+    return img;
+  };
+
   const page =
     data && !Array.isArray(data) && typeof data === "object" && "title" in data && data.title
       ? {
           ...defaultLandingContent,
           ...data,
-          food: { ...defaultLandingContent.food, ...(data.food || {}) },
-          lifestyle: { ...defaultLandingContent.lifestyle, ...(data.lifestyle || {}) },
+          food: {
+            ...defaultLandingContent.food,
+            ...(data.food || {}),
+            image: resolveCardImage(data.food?.image, foodCardScene),
+          },
+          lifestyle: {
+            ...defaultLandingContent.lifestyle,
+            ...(data.lifestyle || {}),
+            image: resolveCardImage(data.lifestyle?.image, lifestyleCardScene),
+          },
         }
       : defaultLandingContent;
 
