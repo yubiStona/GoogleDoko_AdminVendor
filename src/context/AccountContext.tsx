@@ -370,10 +370,26 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     ) => {
       try {
         const payload = await api.login({ identifier, password, expectedRole });
+        if (expectedRole === "vendor" && payload?.user?.role === "admin") {
+          return "Admin accounts cannot log in through the vendor portal. Please use Admin Login at /admin/login.";
+        }
+        if (expectedRole === "vendor" && payload?.user?.role !== "vendor") {
+          return "Only vendor accounts can log in here.";
+        }
         applyPayload(payload, remember);
         return null;
       } catch (error) {
-        return error instanceof Error ? error.message : "Could not log in";
+        const msg = error instanceof Error ? error.message : "Could not log in";
+        if (msg.includes("not authorized") || msg.includes("FORBIDDEN")) {
+          if (expectedRole === "vendor") {
+            return "Admin accounts cannot log in through the vendor portal. Please use Admin Login at /admin/login.";
+          }
+          if (expectedRole === "admin") {
+            return "Only administrator accounts can access this portal.";
+          }
+          return "Account role is not authorized for this portal.";
+        }
+        return msg;
       }
     },
     [applyPayload],

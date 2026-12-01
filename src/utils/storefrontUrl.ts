@@ -3,7 +3,19 @@ const configuredStorefrontUrl = import.meta.env.VITE_STOREFRONT_URL?.trim();
 export function storefrontUrl(path = "/"): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   if (configuredStorefrontUrl) {
-    return `${configuredStorefrontUrl.replace(/\/+$/, "")}${normalizedPath}`;
+    try {
+      const parsed = new URL(configuredStorefrontUrl);
+      if (
+        (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") &&
+        parsed.port === "5174"
+      ) {
+        parsed.port = "5173";
+        return `${parsed.origin}${normalizedPath}`;
+      }
+      return `${configuredStorefrontUrl.replace(/\/+$/, "")}${normalizedPath}`;
+    } catch {
+      return `${configuredStorefrontUrl.replace(/\/+$/, "")}${normalizedPath}`;
+    }
   }
 
   const storefront = new URL(window.location.origin);
