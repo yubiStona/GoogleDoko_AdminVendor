@@ -18,10 +18,12 @@ import {
   PanelsTopLeft,
   X,
   Star,
+  MessageCircle,
 } from "lucide-react";
 
 import { useAccount } from "../../context/AccountContext";
 import LogoMark from "../LogoMark";
+import { api } from "../../api/client";
 
 const links = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
@@ -32,6 +34,7 @@ const links = [
   { to: "/admin/users", label: "Customers", icon: Users },
   { to: "/admin/coupons", label: "Coupons & Discounts", icon: Tag },
   { to: "/admin/support", label: "Support Inbox", icon: CircleHelp },
+  { to: "/admin/vendor-support", label: "Vendor Support Chat", icon: MessageCircle },
   { to: "/admin/subscribers", label: "Subscribers", icon: Mail },
   { to: "/admin/settings", label: "Marketplace Settings", icon: Settings },
   { to: "/admin/website/homepage", label: "Website Management", icon: PanelsTopLeft },
@@ -61,6 +64,18 @@ function AdminShell() {
   const { isLoggedIn, loadingSession, user, logout } = useAccount();
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [unreadVendorChats, setUnreadVendorChats] = useState(0);
+
+  useEffect(() => {
+    if (!isLoggedIn || user.role !== "admin") return;
+    let active = true;
+    const refresh = () => api.adminVendorSupportConversations()
+      .then((items) => { if (active) setUnreadVendorChats(items.reduce((total, item) => total + item.unreadCount, 0)); })
+      .catch(() => {});
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 8000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [isLoggedIn, user.role]);
 
   if (loadingSession) {
     return <main className="auth-gate-page" role="status">Checking admin session…</main>;
@@ -84,6 +99,7 @@ function AdminShell() {
           >
             <Icon size={18} strokeWidth={1.9} />
             {link.label}
+            {link.to === "/admin/vendor-support" && unreadVendorChats > 0 && <span className="support-nav-badge" aria-label={`${unreadVendorChats} unread vendor messages`}>{unreadVendorChats > 99 ? "99+" : unreadVendorChats}</span>}
           </NavLink>
         );
       })}

@@ -48,6 +48,18 @@ function VendorShell() {
   const [notesOpen, setNotesOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [notifications, setNotifications] = useState<VendorNotification[]>([]);
+  const [unreadSupportMessages, setUnreadSupportMessages] = useState(0);
+
+  useEffect(() => {
+    if (!isLoggedIn || user.role !== "vendor") return;
+    let active = true;
+    const refresh = () => api.vendorSupportUnreadCount()
+      .then((result) => { if (active) setUnreadSupportMessages(result.count); })
+      .catch(() => {});
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 8000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [isLoggedIn, user.role]);
 
   const readStorageKey = `gd_vendor_read_notifications_${(user as any)?.id || user?.email || "vendor"}`;
   const [readIds, setReadIds] = useState<string[]>(() => {
@@ -230,7 +242,10 @@ function VendorShell() {
           <Headphones size={18} />
           <strong>Need Assistance?</strong>
           <p>Our vendor support team is ready to assist Himalayan farms.</p>
-          <a href="mailto:support@googledoko.com">Contact Support</a>
+          <NavLink to="/vendor/support" className="vd-help-support-link">
+            Contact Support
+            {unreadSupportMessages > 0 && <span className="support-nav-badge" aria-label={`${unreadSupportMessages} unread support replies`}>{unreadSupportMessages > 99 ? "99+" : unreadSupportMessages}</span>}
+          </NavLink>
         </div>
       </aside>
 
