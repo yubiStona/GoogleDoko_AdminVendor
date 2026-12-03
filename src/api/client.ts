@@ -149,6 +149,13 @@ export const api = {
     request<{ ok: boolean; message: string }>("/api/vendor/profile/password", { method: "PUT", body: JSON.stringify(body) }),
   vendorSettings: () => request<VendorSettingsData>("/api/vendor/settings"),
   vendorUpdateSettings: (body: any) => request<VendorSettingsData>("/api/vendor/settings", { method: "PUT", body: JSON.stringify(body) }),
+  vendorSupportThread: () => request<VendorSupportThread>("/api/vendor/support-chat"),
+  vendorSupportUnreadCount: () => request<{ count: number }>("/api/vendor/support-chat/unread-count"),
+  vendorSupportSend: (body: string) => request<VendorSupportThread>("/api/vendor/support-chat/messages", { method: "POST", body: JSON.stringify({ body }) }),
+  adminVendorSupportConversations: () => request<VendorSupportConversationSummary[]>("/api/admin/vendor-support/conversations"),
+  adminVendorSupportThread: (id: number) => request<AdminVendorSupportThread>(`/api/admin/vendor-support/conversations/${id}`),
+  adminVendorSupportSend: (id: number, body: string) => request<VendorSupportChatMessage>(`/api/admin/vendor-support/conversations/${id}/messages`, { method: "POST", body: JSON.stringify({ body }) }),
+  adminVendorSupportStatus: (id: number, status: "open" | "resolved") => request<{ id: number; status: "open" | "resolved" }>(`/api/admin/vendor-support/conversations/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
   health: () => request<{ ok: boolean }>("/api/health"),
   login: (body: { identifier: string; password: string; expectedRole?: string }) =>
     request<SessionPayload>("/api/auth/login", { method: "POST", body: JSON.stringify(body) }),
@@ -704,6 +711,36 @@ export interface AdminOrder {
 }
 
 export interface SupportMessage { id: number; full_name: string; email: string; phone: string; address: string; inquiry: string; status: string; created_at: string; }
+
+export interface VendorSupportChatMessage {
+  id: number;
+  senderUserId: number;
+  senderRole: "vendor" | "admin";
+  body: string;
+  createdAt: string;
+}
+
+export interface VendorSupportThread {
+  conversation: { id: number; status: "open" | "resolved"; updatedAt: string } | null;
+  messages: VendorSupportChatMessage[];
+}
+
+export interface VendorSupportConversationSummary {
+  id: number;
+  vendorUserId: number;
+  vendorName: string;
+  businessName: string;
+  email: string;
+  status: "open" | "resolved";
+  updatedAt: string;
+  lastMessage: string;
+  unreadCount: number;
+}
+
+export interface AdminVendorSupportThread {
+  conversation: Omit<VendorSupportConversationSummary, "lastMessage" | "unreadCount">;
+  messages: VendorSupportChatMessage[];
+}
 
 export interface AdminProduct {
   active: number;

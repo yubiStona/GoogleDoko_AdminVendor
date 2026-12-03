@@ -25,6 +25,8 @@ import PortalHome from "./pages/PortalHome";
 import VendorShell from "./components/vendor/VendorShell";
 import VendorHome from "./pages/vendor/VendorHome";
 import AdminShell from "./components/admin/AdminShell";
+import VendorSupportChat from "./pages/vendor/VendorSupportChat";
+import AdminVendorSupport from "./pages/admin/AdminVendorSupport";
 import {
   AdminSupport,
   AdminSubscribers,
@@ -87,11 +89,13 @@ function App() {
                       <Route path="reviews" element={<VendorReviews />} />
                       <Route path="profile" element={<VendorProfile />} />
                       <Route path="settings" element={<VendorSettings />} />
+                      <Route path="support" element={<VendorSupportChat />} />
                     </Route>
                     <Route path="/admin/login" element={<AdminLogin />} />
                     <Route path="/admin" element={<AdminShell />}>
                       <Route index element={<AdminHome />} />
                       <Route path="support" element={<AdminSupport />} />
+                      <Route path="vendor-support" element={<AdminVendorSupport />} />
                       <Route path="subscribers" element={<AdminSubscribers />} />
                       <Route path="profile" element={<AdminProfile />} />
                       <Route path="users" element={<AdminUsers />} />
